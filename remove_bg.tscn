@@ -1,0 +1,298 @@
+[gd_scene load_steps=18 format=3 uid="uid://ca3j5hilvhpia"]
+
+[ext_resource type="Shader" uid="uid://bl6iwlrlow3cd" path="res://RemapAndRemoveBG.gdshader" id="1_g5vks"]
+[ext_resource type="Script" uid="uid://dp6dger8cp167" path="res://LoadImageFile.gd" id="2_5cba4"]
+[ext_resource type="Script" uid="uid://bhnd66auqgvlo" path="res://CaptureViewport.gd" id="3_my5s2"]
+[ext_resource type="Texture2D" uid="uid://66itljcky37f" path="res://ExampleImage.jpeg" id="3_u7rur"]
+[ext_resource type="Script" uid="uid://ds44tk0ab3rqn" path="res://GradientDriver.gd" id="4_kjrxa"]
+[ext_resource type="Theme" uid="uid://cbc1hshem8e6w" path="res://UI.tres" id="4_md48x"]
+[ext_resource type="Script" uid="uid://b0mrgxbaglvco" path="res://CamController.gd" id="4_ywni8"]
+[ext_resource type="Script" uid="uid://c6sm5c01285o6" path="res://GradientThresholdSetter.gd" id="7_3y605"]
+[ext_resource type="Script" uid="uid://bvq43l062d4j3" path="res://color_picker_button.gd" id="7_ven42"]
+[ext_resource type="Script" uid="uid://b04kijt4v1a88" path="res://BackgroundSetter.gd" id="9_4xvgk"]
+[ext_resource type="Script" uid="uid://pfr1clvk8lu2" path="res://preview_background_toggle.gd" id="11_u7rur"]
+
+[sub_resource type="Gradient" id="Gradient_5cba4"]
+offsets = PackedFloat32Array(0.35555556, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_md48x"]
+gradient = SubResource("Gradient_5cba4")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ywni8"]
+shader = ExtResource("1_g5vks")
+shader_parameter/gradient = SubResource("GradientTexture1D_md48x")
+shader_parameter/setColor = Color(0, 0, 0, 1)
+shader_parameter/fullTransparentColor = Color(0, 0, 0, 1)
+shader_parameter/hiliteFullTransparent = false
+shader_parameter/fullOpaqueColor = Color(0, 0, 0, 1)
+shader_parameter/hiliteFullOpaque = false
+shader_parameter/bypass = false
+
+[sub_resource type="Gradient" id="Gradient_u7rur"]
+colors = PackedColorArray(0, 0, 0, 1, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_u7rur"]
+gradient = SubResource("Gradient_u7rur")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_md48x"]
+shader = ExtResource("1_g5vks")
+shader_parameter/gradient = SubResource("GradientTexture1D_u7rur")
+shader_parameter/setColor = Color(0, 0, 0, 1)
+shader_parameter/fullTransparentColor = Color(1, 0, 0, 0.40392157)
+shader_parameter/hiliteFullTransparent = false
+shader_parameter/fullOpaqueColor = Color(0, 0, 1, 0.6117647)
+shader_parameter/hiliteFullOpaque = false
+shader_parameter/bypass = false
+
+[node name="RemoveBG" type="Control"]
+material = SubResource("ShaderMaterial_ywni8")
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -1152.0
+offset_bottom = -648.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="SubViewportContainer" type="SubViewportContainer" parent="." node_paths=PackedStringArray("targetTextureRect", "background")]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("3_my5s2")
+targetTextureRect = NodePath("SubViewport/TextureRect")
+background = NodePath("SubViewport/TextureRect/ColorRect")
+
+[node name="SubViewport" type="SubViewport" parent="SubViewportContainer"]
+transparent_bg = true
+handle_input_locally = false
+size = Vector2i(5100, 7013)
+render_target_update_mode = 4
+
+[node name="TextureRect" type="TextureRect" parent="SubViewportContainer/SubViewport" node_paths=PackedStringArray("previewTex")]
+texture_filter = 1
+material = SubResource("ShaderMaterial_md48x")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+texture = ExtResource("3_u7rur")
+stretch_mode = 2
+script = ExtResource("4_kjrxa")
+gradientTex = SubResource("GradientTexture1D_u7rur")
+previewTex = NodePath("../../../CanvasLayer/Transparency/TextureRect")
+metadata/_edit_use_anchors_ = true
+
+[node name="ColorRect" type="ColorRect" parent="SubViewportContainer/SubViewport/TextureRect"]
+z_index = -10
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Camera2D" type="Camera2D" parent="."]
+top_level = true
+z_index = 5
+position = Vector2(376, 223)
+script = ExtResource("4_ywni8")
+pan_speed = 1000.0
+lerpSpeed = 10.0
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="LoadTexButton" type="Button" parent="CanvasLayer" node_paths=PackedStringArray("captureViewport")]
+offset_left = 24.0
+offset_top = 26.0
+offset_right = 295.0
+offset_bottom = 84.0
+size_flags_horizontal = 4
+theme = ExtResource("4_md48x")
+text = "Load image file"
+script = ExtResource("2_5cba4")
+captureViewport = NodePath("../../SubViewportContainer")
+
+[node name="SaveButton" type="Button" parent="CanvasLayer"]
+offset_left = 24.0
+offset_top = 98.0
+offset_right = 295.0
+offset_bottom = 156.0
+size_flags_horizontal = 4
+theme = ExtResource("4_md48x")
+text = "Save Image"
+
+[node name="ColorPickerButton" type="ColorPickerButton" parent="CanvasLayer" node_paths=PackedStringArray("targetTex")]
+offset_left = 30.0
+offset_top = 288.0
+offset_right = 79.0
+offset_bottom = 330.0
+script = ExtResource("7_ven42")
+targetTex = NodePath("../../SubViewportContainer/SubViewport/TextureRect")
+
+[node name="Label" type="Label" parent="CanvasLayer/ColorPickerButton"]
+layout_mode = 0
+offset_left = 65.0
+offset_top = 7.0
+offset_right = 170.0
+offset_bottom = 30.0
+theme = ExtResource("4_md48x")
+text = "Opaque color"
+
+[node name="BackgroundSetter" type="ColorPickerButton" parent="CanvasLayer" node_paths=PackedStringArray("background")]
+offset_left = 30.0
+offset_top = 346.0
+offset_right = 79.0
+offset_bottom = 388.0
+color = Color(1, 1, 1, 1)
+script = ExtResource("9_4xvgk")
+background = NodePath("../../SubViewportContainer/SubViewport/TextureRect/ColorRect")
+
+[node name="Label" type="Label" parent="CanvasLayer/BackgroundSetter"]
+layout_mode = 0
+offset_left = 65.0
+offset_top = 7.0
+offset_right = 170.0
+offset_bottom = 30.0
+theme = ExtResource("4_md48x")
+text = "Test background color"
+
+[node name="Transparency" type="Control" parent="CanvasLayer"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 132.0
+offset_top = 203.0
+offset_right = 172.0
+offset_bottom = 243.0
+
+[node name="OpaqueThreshold" type="HSlider" parent="CanvasLayer/Transparency" node_paths=PackedStringArray("gradientDriver")]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -127.0
+offset_top = -43.0
+offset_right = 128.0
+offset_bottom = -27.0
+grow_horizontal = 2
+grow_vertical = 2
+max_value = 1.0
+step = 0.001
+script = ExtResource("7_3y605")
+gradientDriver = NodePath("../../../SubViewportContainer/SubViewport/TextureRect")
+
+[node name="TransparentThreshold2" type="HSlider" parent="CanvasLayer/Transparency" node_paths=PackedStringArray("gradientDriver")]
+layout_mode = 1
+offset_left = -99.0
+offset_top = 57.0
+offset_right = 156.0
+offset_bottom = 73.0
+max_value = 1.0
+step = 0.001
+value = 1.0
+script = ExtResource("7_3y605")
+gradientDriver = NodePath("../../../SubViewportContainer/SubViewport/TextureRect")
+pointIndex = 1
+
+[node name="TextureRect" type="TextureRect" parent="CanvasLayer/Transparency"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -128.0
+offset_top = -20.0
+offset_right = 128.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("GradientTexture1D_u7rur")
+
+[node name="originalToggle" type="CheckButton" parent="CanvasLayer/Transparency"]
+layout_mode = 0
+offset_left = 189.0
+offset_top = -160.0
+offset_right = 233.0
+offset_bottom = -136.0
+scale = Vector2(1.764714, 1.764714)
+
+[node name="Label" type="Label" parent="CanvasLayer/Transparency/originalToggle"]
+layout_mode = 0
+offset_left = 43.0
+offset_right = 151.0
+offset_bottom = 23.0
+theme = ExtResource("4_md48x")
+text = "Show Original Image"
+
+[node name="transparncyToggle" type="CheckButton" parent="CanvasLayer/Transparency"]
+layout_mode = 0
+offset_left = 189.0
+offset_top = -102.0
+offset_right = 233.0
+offset_bottom = -78.0
+scale = Vector2(1.764714, 1.764714)
+
+[node name="Label" type="Label" parent="CanvasLayer/Transparency/transparncyToggle"]
+layout_mode = 0
+offset_left = 43.0
+offset_right = 151.0
+offset_bottom = 23.0
+theme = ExtResource("4_md48x")
+text = "Show Fully Transparent Pixels"
+
+[node name="opaqueToggle" type="CheckButton" parent="CanvasLayer/Transparency"]
+layout_mode = 0
+offset_left = 189.0
+offset_top = -46.0
+offset_right = 233.0
+offset_bottom = -22.0
+scale = Vector2(1.764714, 1.764714)
+
+[node name="Label" type="Label" parent="CanvasLayer/Transparency/opaqueToggle"]
+layout_mode = 0
+offset_left = 43.0
+offset_right = 151.0
+offset_bottom = 23.0
+theme = ExtResource("4_md48x")
+text = "Show Fully Opaque Pixels"
+
+[node name="Preview background" type="CheckButton" parent="CanvasLayer/Transparency" node_paths=PackedStringArray("backgroundToHide", "previewColorPicker")]
+layout_mode = 0
+offset_left = 189.0
+offset_top = 8.999994
+offset_right = 233.0
+offset_bottom = 32.999992
+scale = Vector2(1.764714, 1.764714)
+button_pressed = true
+script = ExtResource("11_u7rur")
+backgroundToHide = NodePath("../../../SubViewportContainer/SubViewport/TextureRect/ColorRect")
+previewColorPicker = NodePath("../../BackgroundSetter")
+
+[node name="Label" type="Label" parent="CanvasLayer/Transparency/Preview background"]
+layout_mode = 0
+offset_left = 43.0
+offset_right = 151.0
+offset_bottom = 23.0
+theme = ExtResource("4_md48x")
+text = "Preview Test Background"
+
+[connection signal="button_down" from="CanvasLayer/LoadTexButton" to="CanvasLayer/LoadTexButton" method="_on_filepicker_pressed"]
+[connection signal="button_down" from="CanvasLayer/SaveButton" to="SubViewportContainer" method="captureViewport"]
+[connection signal="color_changed" from="CanvasLayer/ColorPickerButton" to="CanvasLayer/ColorPickerButton" method="_on_color_changed"]
+[connection signal="color_changed" from="CanvasLayer/BackgroundSetter" to="CanvasLayer/BackgroundSetter" method="_on_color_changed"]
+[connection signal="value_changed" from="CanvasLayer/Transparency/OpaqueThreshold" to="CanvasLayer/Transparency/OpaqueThreshold" method="_on_value_changed"]
+[connection signal="value_changed" from="CanvasLayer/Transparency/TransparentThreshold2" to="CanvasLayer/Transparency/TransparentThreshold2" method="_on_value_changed"]
+[connection signal="toggled" from="CanvasLayer/Transparency/originalToggle" to="SubViewportContainer/SubViewport/TextureRect" method="toggleOriginal"]
+[connection signal="toggled" from="CanvasLayer/Transparency/transparncyToggle" to="SubViewportContainer/SubViewport/TextureRect" method="toggleTransparentHilight"]
+[connection signal="toggled" from="CanvasLayer/Transparency/opaqueToggle" to="SubViewportContainer/SubViewport/TextureRect" method="toggleOpaqueHilight"]
+[connection signal="toggled" from="CanvasLayer/Transparency/Preview background" to="CanvasLayer/Transparency/Preview background" method="_on_toggled"]

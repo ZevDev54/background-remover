@@ -1,0 +1,10 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+.DS_Store
+BG-RemoverLogo.psd
+*.uid
+.vscode/settings.json
+export_presets.cfg
+*.import
+.editorconfig

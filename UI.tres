@@ -1,0 +1,9 @@
+[gd_resource type="Theme" load_steps=2 format=3 uid="uid://cbc1hshem8e6w"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_h6ycm"]
+bg_color = Color(0.14767197, 0.14767176, 0.14767179, 0.5921569)
+
+[resource]
+Button/font_sizes/font_size = 36
+Label/font_sizes/font_size = 18
+Label/styles/normal = SubResource("StyleBoxFlat_h6ycm")
